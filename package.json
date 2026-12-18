@@ -10,11 +10,11 @@
     "./rpc": "./src/rpc.ts"
   },
   "files": ["src", "docs", "README.md"],
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "screenshots": "bun --preload @opentui/solid/preload scripts/render-screenshots.tsx",
-    "test": "bun test",
+    "test": "node --import ./scripts/resolve-ts.mjs --test test/board.test.ts test/server.test.ts",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "bun run typecheck && bun test"
+    "prepublishOnly": "pnpm run typecheck && pnpm test"
   },
   "keywords": ["opencode", "opencode-plugin", "tui", "sidebar", "tasks", "todo", "plan", "progress"],
   "repository": {
@@ -46,10 +46,9 @@
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
     "@opencode/plugin": "latest",
-    "@opencode/theme": "2.5.1",
     "@opentui/core": "^0.9.17",
     "@opentui/solid": "^0.9.17",
-    "@types/bun": "latest",
+    "@types/node": "^24.10.1",
     "solid-js": "^1.9.12",
     "typescript": "^5.7.0"
   }

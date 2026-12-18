@@ -37,7 +37,7 @@ git clone https://github.com/doque/opencode-task-tracker ~/.config/opencode/plug
 A checkout kept anywhere else goes in `plugins` as an absolute path instead of the package name.
 That path must point at a **directory**; a path to a single file is skipped silently, with no error.
 
-There is no build step. Bun runs the TypeScript and TSX directly.
+There is no build step. OpenCode runs the TypeScript and TSX directly.
 
 ## How it does it
 
@@ -61,15 +61,16 @@ stay; the plugin stops adding its guidance to every agent's instructions:
 Full tool reference, subagent rules and architecture in
 [docs/reference.md](https://github.com/doque/opencode-task-tracker/blob/main/docs/reference.md).
 
-To work on the plugin itself, run `bun install` first. Running it does not need that, but the tests
-do: OpenCode resolves the plugin's imports for a plugin it has loaded, and `bun test` does not.
+To work on the plugin itself, run `pnpm install` first. Running it does not need that, but the
+tests do: OpenCode resolves the plugin's imports for a plugin it has loaded, and `pnpm test` does
+not.
 
 ## Releasing
 
 Every change that ships gets a changeset, committed with the code:
 
 ```sh
-bunx changeset
+pnpm changeset
 ```
 
 Merging that opens a `release: version packages` PR with the version bump and the changelog.

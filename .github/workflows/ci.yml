@@ -22,10 +22,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check the lockfile names no registry but the public one
+        # A lockfile written on a machine whose npmrc points at a private mirror bakes that
+        # mirror's hostname into this public repo. That has happened here once. .npmrc pins
+        # the public registry, which makes it unlikely; this makes it impossible to merge.
+        run: |
+          hosts="$(grep -oE 'https?://[^/[:space:]]+' pnpm-lock.yaml | sort -u | grep -vxF 'https://registry.npmjs.org' || true)"
+          if [ -n "$hosts" ]; then
+            echo "::error file=pnpm-lock.yaml::pnpm-lock.yaml names $(echo "$hosts" | tr '\n' ' '), not registry.npmjs.org. Regenerate it against the public registry: rm -rf node_modules pnpm-lock.yaml && pnpm install"
+            exit 1
+          fi
       - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: latest
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun test
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm test

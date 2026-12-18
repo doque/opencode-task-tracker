@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 // Reports the git tag for the version that release.yml just published: `publish-script`
 // for changesets/action, which turns every `git-tag` event written to $CHANGESETS_OUTPUT
 // into a pushed tag and a GitHub release.

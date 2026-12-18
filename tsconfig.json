@@ -7,7 +7,7 @@
     "moduleDetection": "force",
     "jsx": "preserve",
     "jsxImportSource": "@opentui/solid",
-    "types": ["bun"],
+    "types": ["node"],
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "strict": true,

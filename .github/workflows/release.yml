@@ -31,16 +31,14 @@ jobs:
         with:
           persist-credentials: false
       - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: latest
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun test
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm test
       - name: Pack unless this version is already published
         id: pack
         # Every push to main lands here, but only a merged release PR moves the version.
@@ -111,21 +109,19 @@ jobs:
           # bump and creates the tag over the GitHub API, so git never needs credentials.
           persist-credentials: false
       - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: latest
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       # changesets/action runs @changesets/cli out of the repo's own node_modules.
-      - run: bun install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - # Pin to commit SHA — mutable tags can be moved by a compromised publisher
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           # Not a publish: npm already has the tarball from the job above. This only
           # reports the tag, which the action then pushes with a GitHub release.
-          publish-script: bun scripts/release-tag.ts
+          publish-script: node scripts/release-tag.ts
           pr-title: "release: version packages"
           commit-message: "release: version packages"
           push-with-git-cli: false

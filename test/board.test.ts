@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import assert from "node:assert/strict"
+import { describe, test } from "node:test"
 import {
   addItem,
   advance,
@@ -34,44 +35,50 @@ const titles = (board: Board) => board.groups.map((g) => g.title)
 describe("parse / serialise", () => {
   test("round-trips markdown and preserves ids", () => {
     const board = parseMarkdown(SAMPLE)
-    expect(titles(board)).toEqual(["Research", "Build"])
-    expect(ids(board)).toEqual([1, 2, 3, 4])
-    expect(statuses(board)).toEqual(["done", "active", "pending", "pending"])
-    expect(board.nextId).toBe(5)
-    expect(toMarkdown(board)).toBe(SAMPLE)
-    expect(parseMarkdown(toMarkdown(board))).toEqual(board)
+    assert.deepEqual(titles(board), ["Research", "Build"])
+    assert.deepEqual(ids(board), [1, 2, 3, 4])
+    assert.deepEqual(statuses(board), ["done", "active", "pending", "pending"])
+    assert.equal(board.nextId, 5)
+    assert.equal(toMarkdown(board), SAMPLE)
+    assert.deepEqual(parseMarkdown(toMarkdown(board)), board)
   })
 
   test("renumbers items whose {#ID} was dropped", () => {
     const board = parseMarkdown("# A\n- [ ] one\n- [ ] two {#7}\n- [ ] three")
-    expect(ids(board)).toEqual([8, 7, 9])
-    expect(board.nextId).toBe(10)
+    assert.deepEqual(ids(board), [8, 7, 9])
+    assert.equal(board.nextId, 10)
   })
 
   test("puts items before any heading in an implicit untitled group", () => {
     const board = parseMarkdown("- [ ] loose\n# A\n- [x] in a")
-    expect(titles(board)).toEqual(["", "A"])
-    expect(toMarkdown(board)).toBe("- [ ] loose {#1}\n\n# A\n- [x] in a {#2}")
+    assert.deepEqual(titles(board), ["", "A"])
+    assert.equal(toMarkdown(board), "- [ ] loose {#1}\n\n# A\n- [x] in a {#2}")
   })
 
   test("accepts every bullet and checkbox spelling, and plain bullets", () => {
     const board = parseMarkdown("- [X] a\n* [>] b\n+ [/] c\n- plain d\n- [ ] e")
-    expect(statuses(board)).toEqual(["done", "active", "active", "pending", "pending"])
-    expect(board.groups[0].items[3].text).toBe("plain d")
+    assert.deepEqual(statuses(board), ["done", "active", "active", "pending", "pending"])
+    assert.equal(board.groups[0].items[3].text, "plain d")
   })
 
   test("reads an empty checkbox as pending instead of item text", () => {
     const board = parseMarkdown("- [] write it\n- []tight\n- [ ] spaced")
-    expect(board.groups[0].items.map((i) => i.text)).toEqual(["write it", "tight", "spaced"])
-    expect(statuses(board)).toEqual(["pending", "pending", "pending"])
+    assert.deepEqual(
+      board.groups[0].items.map((i) => i.text),
+      ["write it", "tight", "spaced"],
+    )
+    assert.deepEqual(statuses(board), ["pending", "pending", "pending"])
   })
 
   test("reallocates a duplicate {#ID} so every id addresses one item", () => {
     const board = parseMarkdown("# A\n- [ ] a {#1}\n- [ ] b {#1}\n- [ ] c {#2}")
-    expect(ids(board)).toEqual([1, 3, 2])
-    expect(board.nextId).toBe(4)
-    expect(statuses(markDone(board, [1]))).toEqual(["done", "pending", "pending"])
-    expect(editItem(board, 1, "X").groups[0].items.map((i) => i.text)).toEqual(["X", "b", "c"])
+    assert.deepEqual(ids(board), [1, 3, 2])
+    assert.equal(board.nextId, 4)
+    assert.deepEqual(statuses(markDone(board, [1])), ["done", "pending", "pending"])
+    assert.deepEqual(
+      editItem(board, 1, "X").groups[0].items.map((i) => i.text),
+      ["X", "b", "c"],
+    )
   })
 
   test("keeps an untitled group that follows a titled one through the round trip", () => {
@@ -82,26 +89,29 @@ describe("parse / serialise", () => {
       ],
       nextId: 3,
     }
-    expect(toMarkdown(board)).toBe("# A\n- [ ] a {#1}\n\n#\n- [ ] loose {#2}")
-    expect(parseMarkdown(toMarkdown(board))).toEqual(board)
-    expect(titles(parseMarkdown("# A\n- [ ] a\n#\n- [ ] b"))).toEqual(["A", ""])
+    assert.equal(toMarkdown(board), "# A\n- [ ] a {#1}\n\n#\n- [ ] loose {#2}")
+    assert.deepEqual(parseMarkdown(toMarkdown(board)), board)
+    assert.deepEqual(titles(parseMarkdown("# A\n- [ ] a\n#\n- [ ] b")), ["A", ""])
   })
 
   test("drops indented continuation lines and blank lines", () => {
     const board = parseMarkdown("- [ ] one\n    chatter about one\n\n\t- [ ] nested\n- [ ] two")
-    expect(board.groups[0].items.map((i) => i.text)).toEqual(["one", "two"])
+    assert.deepEqual(
+      board.groups[0].items.map((i) => i.text),
+      ["one", "two"],
+    )
   })
 
   test("throws naming the 1-based line number of an unparseable line", () => {
-    expect(() => parseMarkdown("# A\n- [ ] ok\nnot a bullet")).toThrow(/line 3/)
+    assert.throws(() => parseMarkdown("# A\n- [ ] ok\nnot a bullet"), /line 3/)
   })
 
   test("omits ids when asked, and round-trips an empty board", () => {
     const board = parseMarkdown(SAMPLE)
-    expect(toMarkdown(board, { ids: false })).toContain("- [x] Read the repo\n")
-    expect(toMarkdown(board, { ids: false })).not.toContain("{#")
-    expect(toMarkdown(emptyBoard())).toBe("")
-    expect(parseMarkdown("")).toEqual(emptyBoard())
+    assert.ok(toMarkdown(board, { ids: false }).includes("- [x] Read the repo\n"))
+    assert.ok(!toMarkdown(board, { ids: false }).includes("{#"))
+    assert.equal(toMarkdown(emptyBoard()), "")
+    assert.deepEqual(parseMarkdown(""), emptyBoard())
   })
 })
 
@@ -128,7 +138,7 @@ describe("normalize", () => {
     } as unknown as Board
 
     const board = normalize(loose)
-    expect(statuses(board)).toEqual([
+    assert.deepEqual(statuses(board), [
       "active",
       "active",
       "active",
@@ -139,8 +149,8 @@ describe("normalize", () => {
       "pending",
       "done",
     ])
-    expect(ids(board)).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 9])
-    expect(board.nextId).toBe(18)
+    assert.deepEqual(ids(board), [10, 11, 12, 13, 14, 15, 16, 17, 9])
+    assert.equal(board.nextId, 18)
   })
 
   test("reallocates ids repeated in a stored board", () => {
@@ -156,13 +166,13 @@ describe("normalize", () => {
       ],
       nextId: 1,
     })
-    expect(ids(board)).toEqual([5, 6])
-    expect(board.nextId).toBe(7)
+    assert.deepEqual(ids(board), [5, 6])
+    assert.equal(board.nextId, 7)
   })
 
   test("never lowers nextId below the ids already in use", () => {
     const board = normalize({ groups: [{ title: "", items: [{ id: 40, text: "a", status: "done" }] }], nextId: 2 })
-    expect(board.nextId).toBe(41)
+    assert.equal(board.nextId, 41)
   })
 })
 
@@ -177,14 +187,14 @@ describe("groupProgress", () => {
         { id: 4, text: "d", status: "pending" },
       ],
     }
-    expect(groupProgress(group)).toBe(0.625)
-    expect(groupProgress({ ...group, progress: 0.9 })).toBe(0.9)
-    expect(groupProgress({ ...group, progress: 5 })).toBe(1)
+    assert.equal(groupProgress(group), 0.625)
+    assert.equal(groupProgress({ ...group, progress: 0.9 }), 0.9)
+    assert.equal(groupProgress({ ...group, progress: 5 }), 1)
   })
 
   test("is 0 for an empty group", () => {
-    expect(groupProgress({ title: "", items: [] })).toBe(0)
-    expect(groupProgress({ title: "", items: [], progress: 0.5 })).toBe(0.5)
+    assert.equal(groupProgress({ title: "", items: [] }), 0)
+    assert.equal(groupProgress({ title: "", items: [], progress: 0.5 }), 0.5)
   })
 })
 
@@ -192,53 +202,53 @@ describe("mutations", () => {
   const board = parseMarkdown("# A\n- [~] a {#1}\n- [ ] b {#2}\n# B\n- [ ] c {#3}")
 
   test("setActive demotes every other active item", () => {
-    expect(statuses(setActive(board, [3]))).toEqual(["pending", "pending", "active"])
-    expect(statuses(setActive(board, [3], { also: true }))).toEqual(["active", "pending", "active"])
+    assert.deepEqual(statuses(setActive(board, [3])), ["pending", "pending", "active"])
+    assert.deepEqual(statuses(setActive(board, [3], { also: true })), ["active", "pending", "active"])
   })
 
   test("markDone with no ids completes every active item", () => {
-    expect(statuses(markDone(board))).toEqual(["done", "pending", "pending"])
-    expect(statuses(markDone(board, [2, 3]))).toEqual(["active", "done", "done"])
+    assert.deepEqual(statuses(markDone(board)), ["done", "pending", "pending"])
+    assert.deepEqual(statuses(markDone(board, [2, 3])), ["active", "done", "done"])
   })
 
   test("undo returns items to pending", () => {
-    expect(statuses(undo(markDone(board), [1]))).toEqual(["pending", "pending", "pending"])
+    assert.deepEqual(statuses(undo(markDone(board), [1])), ["pending", "pending", "pending"])
   })
 
   test("advance completes the active item and starts the next pending one", () => {
     const first = advance(board)
-    expect(first.started).toEqual({ id: 2, text: "b", status: "active" })
-    expect(statuses(first.board)).toEqual(["done", "active", "pending"])
+    assert.deepEqual(first.started, { id: 2, text: "b", status: "active" })
+    assert.deepEqual(statuses(first.board), ["done", "active", "pending"])
   })
 
   test("advance crosses group boundaries", () => {
     const board = parseMarkdown("# A\n- [x] a {#1}\n- [~] b {#2}\n# B\n- [ ] c {#3}")
     const result = advance(board)
-    expect(result.started).toEqual({ id: 3, text: "c", status: "active" })
-    expect(statuses(result.board)).toEqual(["done", "done", "active"])
+    assert.deepEqual(result.started, { id: 3, text: "c", status: "active" })
+    assert.deepEqual(statuses(result.board), ["done", "done", "active"])
   })
 
   test("advance reports nothing started once the board is finished", () => {
     const result = advance(parseMarkdown("- [~] a {#1}"))
-    expect(result.started).toBeUndefined()
-    expect(statuses(result.board)).toEqual(["done"])
-    expect(advance(result.board).started).toBeUndefined()
-    expect(advance(emptyBoard()).started).toBeUndefined()
+    assert.equal(result.started, undefined)
+    assert.deepEqual(statuses(result.board), ["done"])
+    assert.equal(advance(result.board).started, undefined)
+    assert.equal(advance(emptyBoard()).started, undefined)
   })
 
   test("editItem and removeItems", () => {
-    expect(editItem(board, 2, "renamed").groups[0].items[1].text).toBe("renamed")
-    expect(ids(removeItems(board, [1, 3]))).toEqual([2])
-    expect(removeItems(board, [1, 3]).nextId).toBe(4)
+    assert.equal(editItem(board, 2, "renamed").groups[0].items[1].text, "renamed")
+    assert.deepEqual(ids(removeItems(board, [1, 3])), [2])
+    assert.equal(removeItems(board, [1, 3]).nextId, 4)
   })
 
   test("throws on an unknown id, before touching the board", () => {
-    expect(() => setActive(board, [1, 99])).toThrow(/unknown item id: 99/)
-    expect(() => markDone(board, [99])).toThrow(/unknown item id: 99/)
-    expect(() => undo(board, [99])).toThrow(/unknown item id: 99/)
-    expect(() => editItem(board, 99, "x")).toThrow(/unknown item id: 99/)
-    expect(() => removeItems(board, [1, 99])).toThrow(/unknown item id: 99/)
-    expect(toMarkdown(board)).toBe("# A\n- [~] a {#1}\n- [ ] b {#2}\n\n# B\n- [ ] c {#3}")
+    assert.throws(() => setActive(board, [1, 99]), /unknown item id: 99/)
+    assert.throws(() => markDone(board, [99]), /unknown item id: 99/)
+    assert.throws(() => undo(board, [99]), /unknown item id: 99/)
+    assert.throws(() => editItem(board, 99, "x"), /unknown item id: 99/)
+    assert.throws(() => removeItems(board, [1, 99]), /unknown item id: 99/)
+    assert.equal(toMarkdown(board), "# A\n- [~] a {#1}\n- [ ] b {#2}\n\n# B\n- [ ] c {#3}")
   })
 
   test("leaves the input board untouched, down to its nested objects", () => {
@@ -252,29 +262,29 @@ describe("mutations", () => {
     addItem(board, "d", { group: "A", start: true })
     ensureGroup(board, "A")
     setGroupProgress(board, "A", 50)
-    expect(board).toEqual(snapshot)
+    assert.deepEqual(board, snapshot)
   })
 
   test("replaces the objects it changes rather than sharing them", () => {
     const started = setActive(board, [3])
-    expect(started.groups[1]).not.toBe(board.groups[1])
-    expect(started.groups[1].items[0]).not.toBe(board.groups[1].items[0])
+    assert.notEqual(started.groups[1], board.groups[1])
+    assert.notEqual(started.groups[1].items[0], board.groups[1].items[0])
 
     const renamed = editItem(board, 1, "renamed")
-    expect(renamed.groups[0].items[0]).not.toBe(board.groups[0].items[0])
-    expect(board.groups[0].items[0].text).toBe("a")
+    assert.notEqual(renamed.groups[0].items[0], board.groups[0].items[0])
+    assert.equal(board.groups[0].items[0].text, "a")
 
     const removed = removeItems(board, [1])
-    expect(removed.groups[0]).not.toBe(board.groups[0])
-    expect(removed.groups[0].items).not.toBe(board.groups[0].items)
+    assert.notEqual(removed.groups[0], board.groups[0])
+    assert.notEqual(removed.groups[0].items, board.groups[0].items)
 
     const added = addItem(board, "d").board
-    expect(added.groups[1]).not.toBe(board.groups[1])
-    expect(added.groups[1].items).not.toBe(board.groups[1].items)
+    assert.notEqual(added.groups[1], board.groups[1])
+    assert.notEqual(added.groups[1].items, board.groups[1].items)
 
     const pinned = setGroupProgress(board, "A", 50)
-    expect(pinned.groups[0]).not.toBe(board.groups[0])
-    expect(board.groups[0].progress).toBeUndefined()
+    assert.notEqual(pinned.groups[0], board.groups[0])
+    assert.equal(board.groups[0].progress, undefined)
   })
 })
 
@@ -283,40 +293,55 @@ describe("addItem", () => {
 
   test("appends to the last group when none is named", () => {
     const { board: next, item } = addItem(board, "c")
-    expect(item).toEqual({ id: 3, text: "c", status: "pending" })
-    expect(next.groups[1].items.map((i) => i.text)).toEqual(["b", "c"])
-    expect(next.nextId).toBe(4)
+    assert.deepEqual(item, { id: 3, text: "c", status: "pending" })
+    assert.deepEqual(
+      next.groups[1].items.map((i) => i.text),
+      ["b", "c"],
+    )
+    assert.equal(next.nextId, 4)
   })
 
   test("creates an untitled group when the board has none", () => {
     const { board: next } = addItem(emptyBoard(), "first")
-    expect(titles(next)).toEqual([""])
-    expect(next.groups[0].items.map((i) => i.text)).toEqual(["first"])
+    assert.deepEqual(titles(next), [""])
+    assert.deepEqual(
+      next.groups[0].items.map((i) => i.text),
+      ["first"],
+    )
   })
 
   test("resolves a group by case-insensitive title prefix", () => {
     const { board: next } = addItem(board, "c", { group: "res" })
-    expect(titles(next)).toEqual(["Research", "Build"])
-    expect(next.groups[0].items.map((i) => i.text)).toEqual(["a", "c"])
+    assert.deepEqual(titles(next), ["Research", "Build"])
+    assert.deepEqual(
+      next.groups[0].items.map((i) => i.text),
+      ["a", "c"],
+    )
   })
 
   test("resolves a group by 1-based index string", () => {
     const { board: next } = addItem(board, "c", { group: "2" })
-    expect(titles(next)).toEqual(["Research", "Build"])
-    expect(next.groups[1].items.map((i) => i.text)).toEqual(["b", "c"])
+    assert.deepEqual(titles(next), ["Research", "Build"])
+    assert.deepEqual(
+      next.groups[1].items.map((i) => i.text),
+      ["b", "c"],
+    )
   })
 
   test("creates the group when nothing matches", () => {
     const { board: next } = addItem(board, "c", { group: "Ship" })
-    expect(titles(next)).toEqual(["Research", "Build", "Ship"])
-    expect(next.groups[2].items.map((i) => i.text)).toEqual(["c"])
+    assert.deepEqual(titles(next), ["Research", "Build", "Ship"])
+    assert.deepEqual(
+      next.groups[2].items.map((i) => i.text),
+      ["c"],
+    )
   })
 
   test("start holds the single-active invariant", () => {
     const started = parseMarkdown("- [~] a {#1}")
     const { board: next, item } = addItem(started, "b", { start: true })
-    expect(item.status).toBe("active")
-    expect(statuses(next)).toEqual(["pending", "active"])
+    assert.equal(item.status, "active")
+    assert.deepEqual(statuses(next), ["pending", "active"])
   })
 })
 
@@ -324,37 +349,46 @@ describe("groups", () => {
   const board = parseMarkdown("# A\n- [ ] a {#1}\n# B\n- [ ] b {#2}")
 
   test("ensureGroup appends a new group", () => {
-    expect(titles(ensureGroup(board, "C"))).toEqual(["A", "B", "C"])
+    assert.deepEqual(titles(ensureGroup(board, "C")), ["A", "B", "C"])
   })
 
   test("ensureGroup moves a case-insensitive match last so later adds land in it", () => {
     const next = ensureGroup(board, "a")
-    expect(titles(next)).toEqual(["B", "A"])
-    expect(next.groups[1].items.map((i) => i.text)).toEqual(["a"])
-    expect(addItem(next, "c").board.groups[1].items.map((i) => i.text)).toEqual(["a", "c"])
+    assert.deepEqual(titles(next), ["B", "A"])
+    assert.deepEqual(
+      next.groups[1].items.map((i) => i.text),
+      ["a"],
+    )
+    assert.deepEqual(
+      addItem(next, "c").board.groups[1].items.map((i) => i.text),
+      ["a", "c"],
+    )
   })
 
   test("setGroupProgress pins 0-100 and auto clears it", () => {
     const pinned = setGroupProgress(board, "A", 50)
-    expect(groupProgress(pinned.groups[0])).toBe(0.5)
-    expect(groupProgress(setGroupProgress(pinned, "A", 140).groups[0])).toBe(1)
+    assert.equal(groupProgress(pinned.groups[0]), 0.5)
+    assert.equal(groupProgress(setGroupProgress(pinned, "A", 140).groups[0]), 1)
     const auto = setGroupProgress(pinned, "A", "auto")
-    expect(auto.groups[0].progress).toBeUndefined()
-    expect(groupProgress(auto.groups[0])).toBe(0)
+    assert.equal(auto.groups[0].progress, undefined)
+    assert.equal(groupProgress(auto.groups[0]), 0)
   })
 
   test("setGroupProgress throws on an unknown group", () => {
-    expect(() => setGroupProgress(board, "nope", 10)).toThrow(/unknown group: nope/)
+    assert.throws(() => setGroupProgress(board, "nope", 10), /unknown group: nope/)
   })
 })
 
 describe("parseId", () => {
   test("accepts every spelling of an id", () => {
-    expect([4, "4", " #4 ", "{#4}"].map((raw) => parseId(raw))).toEqual([4, 4, 4, 4])
+    assert.deepEqual(
+      [4, "4", " #4 ", "{#4}"].map((raw) => parseId(raw)),
+      [4, 4, 4, 4],
+    )
   })
 
   test("throws on junk", () => {
-    expect(() => parseId("abc")).toThrow(/invalid item id/)
-    expect(() => parseId(1.5)).toThrow(/invalid item id/)
+    assert.throws(() => parseId("abc"), /invalid item id/)
+    assert.throws(() => parseId(1.5), /invalid item id/)
   })
 })

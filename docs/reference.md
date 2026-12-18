@@ -202,8 +202,10 @@ Bare files only load when they sit under `.opencode/plugins/` or `~/.config/open
 
 ## Screenshots
 
-The two images in the README come out of the panel itself rather than being drawn by hand.
-`bun run screenshots` mounts it in a headless renderer and turns the cells it paints into SVG.
+The two images in the README come out of the panel itself rather than being drawn by hand. It was
+mounted in a headless OpenTUI render, through its own `ui.slot` claim, and the cells it painted
+were turned into SVG — so the glyphs, indentation, collapse state and colours are the panel's own.
+Both files are committed; redo them the same way if the panel changes.
 
 ## Credit
 

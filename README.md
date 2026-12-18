@@ -19,33 +19,21 @@ every bar is full.
 
 ## Install
 
-Name it in `~/.config/opencode/opencode.json`, then restart OpenCode:
-
-```json
-{
-  "plugins": ["opencode-task-tracker"]
-}
-```
-
-To run it from a checkout instead, clone it into your OpenCode plugins directory. Anything under
-`~/.config/opencode/plugins/` loads automatically, so there is no config to edit.
-
 ```sh
-git clone https://github.com/doque/opencode-task-tracker ~/.config/opencode/plugins/opencode-task-tracker
+opencode plugin add opencode-task-tracker
 ```
 
-A checkout kept anywhere else goes in `plugins` as an absolute path instead of the package name.
-That path must point at a **directory**; a path to a single file is skipped silently, with no error.
+Then restart OpenCode.
 
-There is no build step. OpenCode runs the TypeScript and TSX directly.
-
-## How it does it
+## How it works
 
 The agent writes the whole plan up front as a markdown checklist, then flips item states as it
-works. Each group is a collapsible section with a progress bar, a group folds itself away once
-every item in it is done, and the panel updates the moment a tool call lands. Five dots follow each
-group title and fill as items complete, counting an item that is being worked on as half, so they
-move when work starts rather than only when it finishes.
+works. Each group is a collapsible section, and folds itself away once every item in it is done.
+Five dots follow each group title and fill as items complete, counting an item that is being worked
+on as half, so they move when work starts rather than only when it finishes.
+
+You do not drive it. The plugin tells every agent to keep the board current, and the agent calls
+the tools itself.
 
 ## Configuration
 
@@ -58,25 +46,9 @@ stay; the plugin stops adding its guidance to every agent's instructions:
 }
 ```
 
-Full tool reference, subagent rules and architecture in
-[docs/reference.md](https://github.com/doque/opencode-task-tracker/blob/main/docs/reference.md).
-
-To work on the plugin itself, run `pnpm install` first. Running it does not need that, but the
-tests do: OpenCode resolves the plugin's imports for a plugin it has loaded, and `pnpm test` does
-not.
-
-## Releasing
-
-Every change that ships gets a changeset, committed with the code:
-
-```sh
-pnpm changeset
-```
-
-Merging that opens a `release: version packages` PR with the version bump and the changelog.
-Merging the release PR publishes to npm and tags the commit. Publishing runs on npm trusted
-publishing, so the repo holds no npm token.
-
 ## License
 
 MIT. See [LICENSE](https://github.com/doque/opencode-task-tracker/blob/main/LICENSE).
+
+Tool reference, subagent rules, architecture and how to work on this:
+[docs/reference.md](https://github.com/doque/opencode-task-tracker/blob/main/docs/reference.md).

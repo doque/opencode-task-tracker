@@ -196,7 +196,35 @@ comes in through the JSX runtime, which `jsxImportSource` pulls into every compi
 three are declared in `package.json`, the OpenTUI and Solid packages as peer dependencies the host
 already supplies.
 
+## Working on this
+
+Run `pnpm install` first. Running the plugin does not need it, but the tests do: OpenCode resolves
+the plugin's imports for a plugin it has loaded, and `pnpm test` does not.
+
+Every change that ships gets a changeset, committed with the code:
+
+```sh
+pnpm changeset
+```
+
+Merging that opens a `release: version packages` PR with the version bump and the changelog.
+Merging the release PR publishes to npm and tags the commit. Publishing runs on npm trusted
+publishing, so the repo holds no npm token.
+
 ## Install details
+
+Running it from a checkout instead of npm: clone it into `~/.config/opencode/plugins/`, which loads
+anything under it automatically, so there is no config to edit.
+
+```sh
+git clone https://github.com/doque/opencode-task-tracker ~/.config/opencode/plugins/opencode-task-tracker
+```
+
+A checkout kept anywhere else goes in `plugins` as an absolute path instead of the package name.
+That path must point at a **directory**; a path to a single file is skipped silently, with no error.
+
+There is no build step. OpenCode runs the TypeScript and TSX directly.
+
 
 Bare files only load when they sit under `.opencode/plugins/` or `~/.config/opencode/plugins/`.
 

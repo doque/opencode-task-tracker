@@ -1,0 +1,48 @@
+{
+  "name": "opencode-task-tracker",
+  "version": "0.1.0",
+  "private": false,
+  "description": "OpenCode plugin: a sidebar task board the agent keeps updated with its plan and progress",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tui": "./src/tui.tsx",
+    "./rpc": "./src/rpc.ts"
+  },
+  "files": ["src", "docs", "README.md"],
+  "scripts": {
+    "screenshots": "bun --preload @opentui/solid/preload scripts/render-screenshots.tsx",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run typecheck && bun test"
+  },
+  "keywords": ["opencode", "opencode-plugin", "tui", "sidebar", "tasks", "todo", "plan", "progress"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/doque/opencode-task-tracker.git"
+  },
+  "homepage": "https://github.com/doque/opencode-task-tracker#readme",
+  "author": "Dom Busser <dombusser@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "opencode": ">=2.5.0"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "@opentui/core": { "optional": true },
+    "@opentui/solid": { "optional": true },
+    "solid-js": { "optional": true }
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@opencode/plugin": "latest",
+    "@opencode/theme": "2.5.1",
+    "@types/bun": "latest",
+    "solid-js": "^1.9.12",
+    "typescript": "^5.7.0"
+  }
+}
